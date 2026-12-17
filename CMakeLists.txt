@@ -13,5 +13,20 @@ target_include_directories(WindowsFetch PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
 target_link_libraries(WindowsFetch PRIVATE dxgi)
 
+if(MINGW)
+    target_link_options(WindowsFetch PRIVATE -static -static-libgcc -static-libstdc++)
+elseif(MSVC)
+    set_property(TARGET WindowsFetch PROPERTY
+        MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 file(COPY "${PROJECT_SOURCE_DIR}/assets"
-    DESTINATION "${CMAKE_BINARY_DIR}")
+     DESTINATION "${CMAKE_BINARY_DIR}")
+
+install(TARGETS WindowsFetch RUNTIME DESTINATION .)
+install(FILES assets/logo.txt DESTINATION assets)
+
+set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${PROJECT_VERSION}-win64")
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+include(CPack)
